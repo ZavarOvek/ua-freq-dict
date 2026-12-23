@@ -7,27 +7,27 @@
 
 # freqdict — Frequency Dictionaries for Ukrainian Text
 
-A command-line tool and Python library that builds a complete frequency
+A command-line tool and Python library that builds a frequency
 dictionary from raw Ukrainian text: **wordforms, lemmas, part-of-speech
-distribution and n-grams**, with per-subsample frequency breakdowns ready for
+distribution and n-grams**, with frequencies broken down by subsample for
 statistical analysis (variance, chi-squared, t-tests).
 
-Built as a production rewrite of my applied-linguistics coursework at Taras
-Shevchenko National University of Kyiv (corpus of 20,000 tokens, 20 subsamples,
+It grew out of my applied-linguistics coursework at Taras Shevchenko National
+University of Kyiv (corpus of 20,000 tokens, 20 subsamples,
 methodology after V. Perebyinis).
 
 ## Features
 
-- Robust Ukrainian tokenization: apostrophe normalization (`м’ята` = `м'ята`),
+- Ukrainian tokenization: apostrophe normalization (`м’ята` = `м'ята`),
   in-word hyphens (`будь-хто`), Latin/digits filtered out; words with
   letters absent from Ukrainian (`ы`, `э`, `ъ`, `ё`) are dropped whole
-- Lemmatization and POS tagging via `pymorphy3` with caching for speed
+- Lemmatization and POS tagging via `pymorphy3`, with a cache
 - Three frequency tables (wordforms, lemmas, POS) with configurable subsample
-  columns — the standard input format for quantitative-linguistics statistics
-- Token-level n-grams counted within sentences (any sizes, default bigrams
-  + trigrams)
+  columns, the usual input for quantitative-linguistics statistics
+- Token-level n-grams of any size (bigrams and trigrams by default), counted
+  within a sentence; a blank line also ends a sentence, so headings don't run
+  into the text below
 - Export to CSV (UTF-8 BOM, Excel-friendly), multi-sheet XLSX and SQLite
-- Fully tested (pytest), no notebook dependencies, installable CLI
 
 ## Install
 
@@ -38,23 +38,27 @@ pip install .
 ## Usage
 
 ```bash
-freqdict input.txt -o out/ --limit 20000 --subsamples 20 --ngrams 2 3 --xlsx --sqlite
+freqdict examples/sample_franko.txt -o out/ --subsamples 4
 ```
 
 Output:
 
 ```
-tokens: 20000
-unique wordforms: 6841
-unique lemmas:    4127
+tokens: 48
+unique wordforms: 37
+unique lemmas:    37
 written:
   out/wordforms.csv
   out/lemmas.csv
   out/pos.csv
   out/ngrams_2.csv
   out/ngrams_3.csv
-  out/freq_dict.xlsx
-  out/freq_dict.db
+```
+
+For a larger corpus:
+
+```bash
+freqdict input.txt -o out/ --limit 20000 --subsamples 20 --ngrams 2 3 --xlsx --sqlite
 ```
 
 ![freqdict CLI output and lemmas.csv sample](docs/screenshot.png)
@@ -77,6 +81,14 @@ tokens = [t for s in sentences for t in s]
 tables = build_all(tokens, n_subsamples=20, ngram_sizes=(2, 3), sentences=sentences)
 tables["lemmas"].head()
 ```
+
+## Limitations
+
+- Word context is ignored: the first `pymorphy3` parse is used, so homonyms are
+  not always lemmatized correctly. In the sample above, «вона» ("she") comes
+  from the possessive «її» ("her") all three times.
+- Abbreviations with a full stop («р.», «м.») also end a sentence, so n-grams
+  across them are not counted.
 
 ## Testing
 

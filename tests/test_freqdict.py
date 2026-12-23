@@ -69,6 +69,10 @@ class TestTokenize:
             ["сонце", "світить"],
         ]
 
+    def test_blank_line_ends_a_sentence(self):
+        text = "Розділ перший\r\n\r\nПрийшла\nвесна"
+        assert tokenize_sentences(text) == [["розділ", "перший"], ["прийшла", "весна"]]
+
 
 class TestSubsamples:
     def test_even_split(self):

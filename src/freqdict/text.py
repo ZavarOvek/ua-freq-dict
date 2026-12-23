@@ -18,8 +18,9 @@ _APOSTROPHE_VARIANTS = re.compile(
 _WORD = re.compile(r"[а-яёєіїґ]+(?:['\-][а-яёєіїґ]+)*", re.IGNORECASE)
 # Letters that do not occur in Ukrainian orthography
 _NON_UKRAINIAN = re.compile(r"[ъыэё]", re.IGNORECASE)
-# Sentence-final punctuation; n-grams are not allowed to span it
-_SENTENCE_END = re.compile(r"[.!?\u2026]+")
+# Sentence-final punctuation or a blank line; n-grams are not allowed to span it.
+# The blank line matters for headings, which usually have no full stop.
+_SENTENCE_END = re.compile(r"[.!?\u2026]+|\n\s*\n")
 
 
 def normalize_apostrophes(text: str) -> str:
@@ -45,7 +46,9 @@ def tokenize(text: str) -> list[str]:
 def tokenize_sentences(text: str) -> list[list[str]]:
     """Tokenize ``text`` sentence by sentence; empty sentences are dropped.
 
-    Sentence boundaries are ``.``, ``!``, ``?`` and ``…``. Abbreviations
+    Sentence boundaries are ``.``, ``!``, ``?``, ``…`` and a blank line, so a
+    heading does not run into the paragraph below it. A single line break is
+    not a boundary: hard-wrapped text breaks lines mid-sentence. Abbreviations
     ("т. д.") split too, which only costs n-grams across that point.
     """
     return [tokens for part in _SENTENCE_END.split(text) if (tokens := tokenize(part))]

@@ -11,7 +11,8 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
   knows only U+0027, so `м‘ясо`, `м′ясо`, `мʹясо` and `м＇ясо` used to be cut in two.
   Quotes around a word (`‘цитата’`) are left alone.
 - N-grams no longer span sentence boundaries: the CLI tokenizes sentence by
-  sentence (`.`, `!`, `?`, `…`) and counts n-grams inside each. New
+  sentence (`.`, `!`, `?`, `…` or a blank line, so that headings stay apart
+  from the text below them) and counts n-grams inside each. New
   `tokenize_sentences()` and `segmented_ngram_table()`; `build_all()` takes an
   optional `sentences=` argument. `ngram_table()` keeps its old behaviour.
 - A word containing `ъ`, `ы`, `э` or `ё` is dropped whole instead of being cut
